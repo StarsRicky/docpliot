@@ -1,0 +1,10 @@
+# Merge with the knowledge-dango Compose file, not the docpilot file.
+services:
+  backend:
+    networks:
+      docpilot_retrieval:
+        aliases: [knowledge-dango-backend]
+networks:
+  docpilot_retrieval:
+    external: true
+    name: docpilot-rag

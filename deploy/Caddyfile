@@ -1,0 +1,22 @@
+{$AGENT_DOMAIN:agent.example.com} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    }
+    handle /api/* {
+        request_body {
+            max_size 11MB
+        }
+        reverse_proxy docpilot-backend:{$APP_PORT:8001} {
+            header_up X-Docpilot-Client {remote_host}
+        }
+    }
+    handle {
+        root * /srv/docpilot
+        try_files {path} /index.html
+        file_server
+    }
+}

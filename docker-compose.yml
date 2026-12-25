@@ -1,0 +1,62 @@
+name: docpilot
+
+services:
+  docpilot-backend:
+    build: ./backend
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_PORT: ${APP_PORT:-8001}
+      DATABASE_PATH: ${DATABASE_PATH:-/app/data/docpilot.db}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/data/uploads}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?set DEEPSEEK_API_KEY}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      RAG_API_URL: ${RAG_API_URL:-http://knowledge-dango-backend:8000/api/retrieval/search}
+      RAG_INTERNAL_TOKEN: ${RAG_INTERNAL_TOKEN:?set RAG_INTERNAL_TOKEN}
+      RAG_AUTH_HEADER: ${RAG_AUTH_HEADER:-Authorization}
+      AGENT_MAX_ROUNDS: ${AGENT_MAX_ROUNDS:-5}
+      AGENT_TOTAL_TIMEOUT_SECONDS: ${AGENT_TOTAL_TIMEOUT_SECONDS:-60}
+      TOOL_TIMEOUT_SECONDS: ${TOOL_TIMEOUT_SECONDS:-15}
+      MAX_TOOL_RESULT_CHARS: ${MAX_TOOL_RESULT_CHARS:-12000}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://agent.example.com}
+      RATE_LIMIT: ${RATE_LIMIT:-240}
+    volumes:
+      - data:/app/data
+    networks: [default, retrieval]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ['APP_PORT']+'/api/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 75s
+
+  caddy:
+    build:
+      context: ./frontend
+      dockerfile: ../deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      docpilot-backend:
+        condition: service_healthy
+    environment:
+      AGENT_DOMAIN: ${AGENT_DOMAIN:-agent.example.com}
+      APP_PORT: ${APP_PORT:-8001}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+
+volumes:
+  data:
+  certs:
+  config:
+
+networks:
+  retrieval:
+    external: true
+    name: docpilot-rag
