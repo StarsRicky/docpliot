@@ -2,7 +2,7 @@
 
 # 🪄 纸间向导
 
-### `DOCPILOT · YOUR TECHNICAL DOCUMENT WIZARD`
+### `YOUR TECHNICAL DOCUMENT WIZARD`
 
 一个会查资料、读附件、做计算，  
 也会清楚展示工具记录的技术文档助手。
@@ -22,10 +22,10 @@
 │  DOCPILOT.EXE                               ● ● ●  │
 ├────────────────────────────────────────────────────┤
 │                                                    │
-│       /\          欢迎来到纸间工坊！                  │
-│      /  \         我可以为你查找、阅读和计算。          │
-│     / ✦  \                                         │
-│    /______\      STATUS: READY TO ASSIST           │
+│       /\          欢迎来到纸间工坊！                │
+│      /  \         我可以为你查找、阅读和计算。      │
+│     / ✦  \                                           │
+│    /______\      STATUS: READY TO ASSIST             │
 │                                                    │
 │   [ ASK ]  [ UPLOAD ]  [ SEARCH ]  [ TOOL LOG ]    │
 │                                                    │
